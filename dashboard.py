@@ -1,0 +1,157 @@
+import streamlit as st
+import pandas as pd
+import plotly.graph_objects as go
+import plotly.express as px
+from datetime import datetime
+
+st.set_page_config(page_title="RE-LLM Framework — UNIFESP", page_icon="🎓", layout="wide")
+
+EXPERIMENTOS = {
+    "PROMISE NFR — Gemini 2.5 Flash":    {"dataset":"PROMISE NFR","modelo":"Gemini 2.5 Flash","contexto":"Desc. curta","n":30,"gabarito":18,"detectados":20,"precision":85.0,"recall":58.6,"f1":69.4,"kappa":0.6186,"vp":17,"fp":3,"fn":1,"amb":10,"inc":8,"conf":2},
+    "PROMISE NFR — GPT-4o-mini":          {"dataset":"PROMISE NFR","modelo":"GPT-4o-mini","contexto":"Desc. curta","n":30,"gabarito":18,"detectados":6,"precision":83.3,"recall":17.2,"f1":28.6,"kappa":0.2212,"vp":5,"fp":1,"fn":13,"amb":5,"inc":1,"conf":0},
+    "Bomba Insulina — Gemini (curto)":    {"dataset":"Bomba de Insulina","modelo":"Gemini 2.5 Flash","contexto":"Desc. curta","n":26,"gabarito":0,"detectados":26,"precision":0.0,"recall":0.0,"f1":0.0,"kappa":0.0,"vp":0,"fp":26,"fn":0,"amb":1,"inc":24,"conf":0},
+    "Bomba Insulina — GPT-4o (curto)":    {"dataset":"Bomba de Insulina","modelo":"GPT-4o-mini","contexto":"Desc. curta","n":26,"gabarito":0,"detectados":0,"precision":0.0,"recall":0.0,"f1":0.0,"kappa":0.0,"vp":0,"fp":0,"fn":0,"amb":0,"inc":0,"conf":0},
+    "Bomba Insulina — Gemini (completo)": {"dataset":"Bomba de Insulina","modelo":"Gemini 2.5 Flash","contexto":"Completo Volere","n":26,"gabarito":0,"detectados":27,"precision":0.0,"recall":0.0,"f1":0.0,"kappa":0.0,"vp":0,"fp":27,"fn":0,"amb":6,"inc":21,"conf":0},
+    "Bomba Insulina — GPT-4o (completo)": {"dataset":"Bomba de Insulina","modelo":"GPT-4o-mini","contexto":"Completo Volere","n":26,"gabarito":0,"detectados":5,"precision":0.0,"recall":0.0,"f1":0.0,"kappa":0.0,"vp":0,"fp":5,"fn":0,"amb":2,"inc":3,"conf":0},
+}
+
+ROADMAP = [
+    {"camada":"Base Tecnica","rq":"RQ1/3","status":"Concluida","desc":"Framework Python com Gemini + OpenAI. Modulos de elicitacao, validacao e especificacao operacionais."},
+    {"camada":"Camada 1 — Avaliacao Cientifica","rq":"RQ2","status":"Em andamento","desc":"Precision, Recall, F1, Kappa. 4 experimentos realizados. Gabarito especialista pendente."},
+    {"camada":"Camada 2 — Comparacao Empirica","rq":"RQ2/3","status":"Proxima","desc":"Variacoes de prompt engineering. Chain-of-Thought. Few-shot. Mais datasets."},
+    {"camada":"Camada 3 — Dados Reais","rq":"RQ4/5","status":"Futura","desc":"Caso industrial real. Rastreabilidade. Gestao de mudancas."},
+]
+
+with st.sidebar:
+    st.markdown("## RE-LLM Framework")
+    st.markdown("**Mestrado — UNIFESP 2026**")
+    st.markdown("---")
+    st.markdown("**Pesquisador:** Rafael Barbosa")
+    st.markdown("**Orientador:** Prof. Dr. Luiz E. G. Martins")
+    st.markdown("---")
+    pagina = st.radio("Navegacao", ["Dashboard Principal","Experimentos Detalhados","Roadmap da Pesquisa","Datasets"])
+    st.markdown("---")
+    st.caption(f"Atualizado em {datetime.now().strftime('%d/%m/%Y %H:%M')}")
+
+st.title("RE-LLM Framework — UNIFESP")
+st.caption("Aplicacao de Large Language Models em Engenharia de Requisitos | Camada 1 — Avaliacao Cientifica")
+
+if pagina == "Dashboard Principal":
+    c1, c2, c3, c4, c5 = st.columns(5)
+    c1.metric("Experimentos", "6")
+    c2.metric("Requisitos analisados", "56")
+    c3.metric("Melhor F1", "69.4%", "Gemini")
+    c4.metric("Melhor Kappa", "0.62", "Substancial")
+    c5.metric("Modelos", "2", "Gemini + OpenAI")
+    st.markdown("---")
+
+    col1, col2 = st.columns(2)
+    with col1:
+        st.markdown("#### Metricas — PROMISE NFR")
+        fig = go.Figure()
+        metricas = ["Precision","Recall","F1-Score","Kappa x100"]
+        fig.add_trace(go.Bar(name="Gemini 2.5 Flash", x=metricas, y=[85.0,58.6,69.4,61.86], marker_color="#534AB7", text=["85.0%","58.6%","69.4%","61.9%"], textposition="outside"))
+        fig.add_trace(go.Bar(name="GPT-4o-mini",      x=metricas, y=[83.3,17.2,28.6,22.12], marker_color="#888780", text=["83.3%","17.2%","28.6%","22.1%"], textposition="outside"))
+        fig.update_layout(barmode="group", yaxis_range=[0,115], height=320, plot_bgcolor="#1E1E2E", paper_bgcolor="#1E1E2E", legend=dict(orientation="h",y=-0.25))
+        fig.update_yaxes(gridcolor="#333355", color="#CCCCDD", zerolinecolor="#333355")
+        st.plotly_chart(fig, use_container_width=True)
+
+    with col2:
+        st.markdown("#### Falsos Positivos — Bomba de Insulina")
+        fig2 = go.Figure()
+        cenarios = ["Gemini curto","GPT-4o curto","Gemini completo","GPT-4o completo"]
+        fps = [26, 0, 27, 5]
+        fig2.add_trace(go.Bar(x=cenarios, y=fps, marker_color=["#534AB7","#888780","#534AB7","#888780"], text=fps, textposition="outside"))
+        fig2.add_hline(y=0, line_dash="dash", line_color="#0F6E56", annotation_text="Gabarito: 0 problemas")
+        fig2.update_layout(yaxis_range=[0,32], height=320, showlegend=False, plot_bgcolor="#1E1E2E", paper_bgcolor="#1E1E2E")
+        fig2.update_yaxes(gridcolor="#333355")
+        st.plotly_chart(fig2, use_container_width=True)
+
+    st.markdown("#### Perfil comparativo dos modelos")
+    cats = ["Precision (PROMISE)","Recall (PROMISE)","F1 (PROMISE)","Especificidade Bomba curta","Especificidade Bomba completo"]
+    fig3 = go.Figure()
+    fig3.add_trace(go.Scatterpolar(r=[85.0,58.6,69.4,0.0,0.0],   theta=cats, fill="toself", name="Gemini 2.5 Flash", line_color="#534AB7", fillcolor="rgba(83,74,183,0.15)"))
+    fig3.add_trace(go.Scatterpolar(r=[83.3,17.2,28.6,100.0,81.5], theta=cats, fill="toself", name="GPT-4o-mini",      line_color="#888780", fillcolor="rgba(136,135,128,0.15)"))
+    fig3.update_layout(polar=dict(bgcolor="#1E1E2E", radialaxis=dict(range=[0,100], gridcolor="#333355", color="#CCCCDD"), angularaxis=dict(gridcolor="#333355", color="#CCCCDD")), height=400, paper_bgcolor="#1E1E2E", legend=dict(orientation="h",y=-0.1))
+    st.plotly_chart(fig3, use_container_width=True)
+
+    st.markdown("---")
+    st.markdown("#### Achados Principais")
+    col_a, col_b, col_c = st.columns(3)
+    col_a.info("**Gemini superior em deteccao**\n\nF1=69.4% vs 28.6%. Recall 58.6% vs 17.2%. Detectou 100% dos conflitos.")
+    col_b.success("**GPT-4o superior em especificidade**\n\nZero falsos positivos em requisitos Volere sem problemas.")
+    col_c.warning("**Estrategia hibrida recomendada**\n\nGemini como primeiro filtro, GPT-4o-mini para refinar.")
+
+elif pagina == "Experimentos Detalhados":
+    st.markdown("### Experimentos Realizados")
+    exp_sel = st.selectbox("Selecione o experimento:", list(EXPERIMENTOS.keys()))
+    exp = EXPERIMENTOS[exp_sel]
+    c1,c2,c3,c4 = st.columns(4)
+    c1.metric("Dataset", exp["dataset"])
+    c2.metric("Modelo",  exp["modelo"])
+    c3.metric("Requisitos", exp["n"])
+    c4.metric("Contexto", exp["contexto"])
+    st.markdown("---")
+    if exp["gabarito"] > 0:
+        c1,c2,c3,c4 = st.columns(4)
+        c1.metric("Precision",     f"{exp['precision']:.1f}%")
+        c2.metric("Recall",        f"{exp['recall']:.1f}%")
+        c3.metric("F1-Score",      f"{exp['f1']:.1f}%")
+        c4.metric("Kappa",         f"{exp['kappa']:.4f}")
+        c5,c6,c7 = st.columns(3)
+        c5.metric("VP", exp["vp"])
+        c6.metric("FP", exp["fp"])
+        c7.metric("FN", exp["fn"])
+    else:
+        c1, c2 = st.columns(2)
+        c1.metric("Falsos Positivos", exp["fp"])
+        espec = round((1 - exp["fp"]/exp["n"])*100, 1) if exp["n"] > 0 else 0
+        c2.metric("Especificidade", f"{espec}%")
+    st.markdown("---")
+    df = pd.DataFrame([{"Experimento":k,"Dataset":v["dataset"],"Modelo":v["modelo"],"Contexto":v["contexto"],"Gabarito":v["gabarito"],"Detectados":v["detectados"],"FP":v["fp"],"FN":v["fn"],"Precision":f"{v['precision']:.1f}%","Recall":f"{v['recall']:.1f}%","F1":f"{v['f1']:.1f}%","Kappa":f"{v['kappa']:.4f}"} for k,v in EXPERIMENTOS.items()])
+    st.dataframe(df, use_container_width=True, hide_index=True)
+
+elif pagina == "Roadmap da Pesquisa":
+    st.markdown("### Roadmap — Camadas do Framework")
+    icones = {"Concluida":"✅","Em andamento":"🔄","Proxima":"⏳","Futura":"🔮"}
+    for item in ROADMAP:
+        ic = icones.get(item["status"], "")
+        with st.expander(f"{ic} {item['camada']} | {item['rq']} | {item['status']}", expanded=(item["status"]=="Em andamento")):
+            st.markdown(item["desc"])
+    st.markdown("---")
+    st.markdown("**Progresso geral da pesquisa**")
+    st.progress(35)
+    st.caption("Camada 1 em andamento — 35% do framework concluido")
+    st.markdown("---")
+    st.markdown("**Proximos passos**")
+    st.markdown("1. Gabarito oficial — Prof. Dr. Luiz Galvao avalia os 26 requisitos")
+    st.markdown("2. Recalcular metricas com gabarito de especialista real")
+    st.markdown("3. Testar variacoes de prompt: Zero-shot vs Few-shot vs Chain-of-Thought")
+    st.markdown("4. Expandir dataset com mais dominios")
+
+elif pagina == "Datasets":
+    st.markdown("### Datasets Utilizados")
+    tab1, tab2 = st.tabs(["PROMISE NFR", "Bomba de Insulina"])
+    with tab1:
+        col1, col2 = st.columns([2,1])
+        with col1:
+            st.markdown("**PROMISE NFR** (Cleland-Huang et al., 2007). Dataset publico amplamente utilizado em pesquisas de RE. Contem requisitos funcionais e nao-funcionais reais com problemas intencionais.")
+        with col2:
+            st.metric("Total requisitos", "30")
+            st.metric("Problemas no gabarito", "18")
+        fig = px.pie(names=["Performance","Seguranca","Usabilidade","Disponibilidade","Funcionais"], values=[5,7,5,3,10], color_discrete_sequence=["#534AB7","#457B9D","#1D9E75","#BA7517","#888780"])
+        fig.update_layout(height=280, paper_bgcolor="#1E1E2E")
+        st.plotly_chart(fig, use_container_width=True)
+    with tab2:
+        col1, col2 = st.columns([2,1])
+        with col1:
+            st.markdown("**Dissertacao de Felipe Rocha — UNIFESP (2021)**. Requisitos de um simulador de bomba de infusao de insulina no padrao Volere Snow Cards. Avaliados pelo Prof. Dr. Luiz Galvao como sem problemas.")
+        with col2:
+            st.metric("Total requisitos", "26")
+            st.metric("Problemas no gabarito", "0")
+            st.metric("Avaliador", "Prof. Dr. Luiz")
+        dados = [{"No":n,"Descricao":d} for n,d in [("1","Ligar o equipamento"),("2","Desligar o equipamento"),("3","Ajustar a hora"),("4.1","Iniciar infusao basal"),("4.2","Pausar infusao basal"),("4.3","Parar infusao basal"),("5","Configurar basal temporario"),("6.1","Iniciar bolus padrao"),("6.2","Iniciar bolus estendido"),("7","Cancelar bolus em andamento"),("8","Realizar microinfusao"),("9","Mostrar insulina ativa"),("10","Configurar perfil basal"),("11","Mostrar niveis dos componentes"),("12.1","Verificar bateria"),("12.2","Verificar reservatorio"),("12.3","Verificar oclusao"),("13.1","Preparar troca bateria"),("13.2","Preparar troca reservatorio"),("14","Desativar alarme sonoro"),("15.1","Ajustar glicemia alvo"),("15.2","Ajustar fator sensibilidade"),("15.3","Ajustar razao carboidrato/insulina"),("16","Ajustar tempo atuacao insulina"),("17.1","Ajustar dose maxima basal"),("17.2","Ajustar dose maxima bolus")]]
+        st.dataframe(pd.DataFrame(dados), use_container_width=True, hide_index=True)
+
+st.markdown("---")
+st.caption("RE-LLM Framework | UNIFESP | Mestrado em Ciencia da Computacao | Rafael Barbosa | 2026")
