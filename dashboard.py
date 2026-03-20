@@ -18,9 +18,24 @@ EXPERIMENTOS = {
 ROADMAP = [
     {"camada":"Base Tecnica","rq":"RQ1/3","status":"Concluida","desc":"Framework Python com Gemini + OpenAI. Modulos de elicitacao, validacao e especificacao operacionais."},
     {"camada":"Camada 1 — Avaliacao Cientifica","rq":"RQ2","status":"Em andamento","desc":"Precision, Recall, F1, Kappa. 4 experimentos realizados. Gabarito especialista pendente."},
-    {"camada":"Camada 2 — Comparacao Empirica","rq":"RQ2/3","status":"Proxima","desc":"Variacoes de prompt engineering. Chain-of-Thought. Few-shot. Mais datasets."},
+    {"camada":"Camada 2 — Comparacao Empirica","rq":"RQ2/3","status":"Em andamento","desc":"Variacoes de prompt engineering. Chain-of-Thought. Few-shot. Mais datasets."},
     {"camada":"Camada 3 — Dados Reais","rq":"RQ4/5","status":"Futura","desc":"Caso industrial real. Rastreabilidade. Gestao de mudancas."},
 ]
+
+
+CAMADA2 = {
+    "Gemini — Zero-shot (C2)":  {"modelo":"Gemini 2.5 Flash","estrategia":"Zero-shot","precision":58.6,"recall":58.6,"f1":58.6,"kappa":0.4543},
+    "Gemini — Few-shot":        {"modelo":"Gemini 2.5 Flash","estrategia":"Few-shot", "precision":64.0,"recall":55.2,"f1":59.3,"kappa":0.4751},
+    "Gemini — CoT":             {"modelo":"Gemini 2.5 Flash","estrategia":"CoT",      "precision":53.6,"recall":51.7,"f1":52.6,"kappa":0.3788},
+    "OpenAI — Zero-shot (C2)":  {"modelo":"GPT-4o-mini",     "estrategia":"Zero-shot","precision":61.9,"recall":44.8,"f1":52.0,"kappa":0.3977},
+    "OpenAI — Few-shot":        {"modelo":"GPT-4o-mini",     "estrategia":"Few-shot", "precision":68.2,"recall":51.7,"f1":58.8,"kappa":0.4798},
+    "OpenAI — CoT":             {"modelo":"GPT-4o-mini",     "estrategia":"CoT",      "precision":0.0, "recall":0.0, "f1":0.0, "kappa":0.0},
+}
+
+BASELINE = {
+    "Gemini Zero-shot (Camada 1)": {"modelo":"Gemini 2.5 Flash","precision":85.0,"recall":58.6,"f1":69.4,"kappa":0.6186},
+    "OpenAI Zero-shot (Camada 1)": {"modelo":"GPT-4o-mini",     "precision":83.3,"recall":17.2,"f1":28.6,"kappa":0.2212},
+}
 
 with st.sidebar:
     st.markdown("## RE-LLM Framework")
@@ -29,7 +44,7 @@ with st.sidebar:
     st.markdown("**Pesquisador:** Rafael Barbosa")
     st.markdown("**Orientador:** Prof. Dr. Luiz E. G. Martins")
     st.markdown("---")
-    pagina = st.radio("Navegacao", ["Dashboard Principal","Experimentos Detalhados","Roadmap da Pesquisa","Datasets"])
+    pagina = st.radio("Navegacao", ["Dashboard Principal","Experimentos Detalhados","Camada 2 — Prompt Engineering","Roadmap da Pesquisa","Datasets"])
     st.markdown("---")
     st.caption(f"Atualizado em {datetime.now().strftime('%d/%m/%Y %H:%M')}")
 
@@ -38,8 +53,8 @@ st.caption("Aplicacao de Large Language Models em Engenharia de Requisitos | Cam
 
 if pagina == "Dashboard Principal":
     c1, c2, c3, c4, c5 = st.columns(5)
-    c1.metric("Experimentos", "6")
-    c2.metric("Requisitos analisados", "56")
+    c1.metric("Experimentos", "12")
+    c2.metric("Requisitos analisados", "236")
     c3.metric("Melhor F1", "69.4%", "Gemini")
     c4.metric("Melhor Kappa", "0.62", "Substancial")
     c5.metric("Modelos", "2", "Gemini + OpenAI")
@@ -111,6 +126,73 @@ elif pagina == "Experimentos Detalhados":
     df = pd.DataFrame([{"Experimento":k,"Dataset":v["dataset"],"Modelo":v["modelo"],"Contexto":v["contexto"],"Gabarito":v["gabarito"],"Detectados":v["detectados"],"FP":v["fp"],"FN":v["fn"],"Precision":f"{v['precision']:.1f}%","Recall":f"{v['recall']:.1f}%","F1":f"{v['f1']:.1f}%","Kappa":f"{v['kappa']:.4f}"} for k,v in EXPERIMENTOS.items()])
     st.dataframe(df, use_container_width=True, hide_index=True)
 
+
+elif pagina == "Camada 2 — Prompt Engineering":
+    st.markdown("### Camada 2 — Comparacao de Estrategias de Prompt")
+    st.markdown("Comparacao entre Zero-shot, Few-shot e Chain-of-Thought nos dois modelos.")
+    st.markdown("---")
+
+    # Grafico de barras agrupado — F1 por estrategia
+    st.markdown("#### F1-Score por estrategia de prompt")
+    fig_c2 = go.Figure()
+    estrategias = ["Zero-shot\n(Camada 1)", "Zero-shot\n(Camada 2)", "Few-shot", "CoT"]
+    gemini_f1 = [85.0, 58.6, 59.3, 52.6]
+    openai_f1 = [28.6, 52.0, 58.8,  0.0]
+    fig_c2.add_trace(go.Bar(name="Gemini 2.5 Flash", x=estrategias, y=gemini_f1,
+        marker_color="#7C6FE8", text=[f"{v:.1f}%" for v in gemini_f1], textposition="outside",
+        textfont=dict(color="#CCCCDD")))
+    fig_c2.add_trace(go.Bar(name="GPT-4o-mini", x=estrategias, y=openai_f1,
+        marker_color="#AAAAAA", text=[f"{v:.1f}%" for v in openai_f1], textposition="outside",
+        textfont=dict(color="#CCCCDD")))
+    fig_c2.update_layout(barmode="group", yaxis_range=[0,105], height=360,
+        plot_bgcolor="#1E1E2E", paper_bgcolor="#1E1E2E",
+        font=dict(color="#CCCCDD"),
+        legend=dict(orientation="h", y=-0.25, font=dict(color="#CCCCDD")))
+    fig_c2.update_yaxes(gridcolor="#333355", color="#CCCCDD")
+    fig_c2.update_xaxes(color="#CCCCDD")
+    st.plotly_chart(fig_c2, use_container_width=True)
+
+    # Grafico Recall
+    st.markdown("#### Recall por estrategia de prompt")
+    gemini_rc = [58.6, 58.6, 55.2, 51.7]
+    openai_rc = [17.2, 44.8, 51.7,  0.0]
+    fig_rc = go.Figure()
+    fig_rc.add_trace(go.Bar(name="Gemini 2.5 Flash", x=estrategias, y=gemini_rc,
+        marker_color="#7C6FE8", text=[f"{v:.1f}%" for v in gemini_rc], textposition="outside",
+        textfont=dict(color="#CCCCDD")))
+    fig_rc.add_trace(go.Bar(name="GPT-4o-mini", x=estrategias, y=openai_rc,
+        marker_color="#AAAAAA", text=[f"{v:.1f}%" for v in openai_rc], textposition="outside",
+        textfont=dict(color="#CCCCDD")))
+    fig_rc.update_layout(barmode="group", yaxis_range=[0,105], height=360,
+        plot_bgcolor="#1E1E2E", paper_bgcolor="#1E1E2E",
+        font=dict(color="#CCCCDD"),
+        legend=dict(orientation="h", y=-0.25, font=dict(color="#CCCCDD")))
+    fig_rc.update_yaxes(gridcolor="#333355", color="#CCCCDD")
+    fig_rc.update_xaxes(color="#CCCCDD")
+    st.plotly_chart(fig_rc, use_container_width=True)
+
+    st.markdown("---")
+    st.markdown("#### Tabela completa — Camada 1 baseline vs Camada 2")
+    dados_tabela = [
+        {"Experimento":"Gemini — Zero-shot (Camada 1 baseline)","Precision":"85.0%","Recall":"58.6%","F1":"69.4%","Kappa":"0.6186","Destaque":"Melhor Gemini"},
+        {"Experimento":"Gemini — Zero-shot (Camada 2)","Precision":"58.6%","Recall":"58.6%","F1":"58.6%","Kappa":"0.4543","Destaque":""},
+        {"Experimento":"Gemini — Few-shot","Precision":"64.0%","Recall":"55.2%","F1":"59.3%","Kappa":"0.4751","Destaque":""},
+        {"Experimento":"Gemini — CoT","Precision":"53.6%","Recall":"51.7%","F1":"52.6%","Kappa":"0.3788","Destaque":""},
+        {"Experimento":"OpenAI — Zero-shot (Camada 1 baseline)","Precision":"83.3%","Recall":"17.2%","F1":"28.6%","Kappa":"0.2212","Destaque":""},
+        {"Experimento":"OpenAI — Zero-shot (Camada 2)","Precision":"61.9%","Recall":"44.8%","F1":"52.0%","Kappa":"0.3977","Destaque":""},
+        {"Experimento":"OpenAI — Few-shot","Precision":"68.2%","Recall":"51.7%","F1":"58.8%","Kappa":"0.4798","Destaque":"Melhor OpenAI"},
+        {"Experimento":"OpenAI — CoT","Precision":"0.0%","Recall":"0.0%","F1":"0.0%","Kappa":"0.0000","Destaque":"Falhou"},
+    ]
+    st.dataframe(pd.DataFrame(dados_tabela), use_container_width=True, hide_index=True)
+
+    st.markdown("---")
+    st.markdown("#### Achados da Camada 2")
+    col1, col2, col3 = st.columns(3)
+    col1.success("**Prompt original foi o melhor para Gemini**\n\nO prompt da Camada 1 superou todas as variacoes. Mais complexo nao e sempre melhor.")
+    col2.info("**Few-shot transformou o GPT-4o-mini**\n\nRecall saltou de 17.2% para 51.7%. F1 subiu de 28.6% para 58.8%.")
+    col3.error("**CoT falhou nos dois modelos**\n\nGemini criou tipos invalidos. GPT-4o-mini retornou categorias fora do schema — Kappa=0.0.")
+
+
 elif pagina == "Roadmap da Pesquisa":
     st.markdown("### Roadmap — Camadas do Framework")
     icones = {"Concluida":"✅","Em andamento":"🔄","Proxima":"⏳","Futura":"🔮"}
@@ -120,8 +202,8 @@ elif pagina == "Roadmap da Pesquisa":
             st.markdown(item["desc"])
     st.markdown("---")
     st.markdown("**Progresso geral da pesquisa**")
-    st.progress(35)
-    st.caption("Camada 1 em andamento — 35% do framework concluido")
+    st.progress(55)
+    st.caption("Camada 1 em andamento — 55% do framework concluido")
     st.markdown("---")
     st.markdown("**Proximos passos**")
     st.markdown("1. Gabarito oficial — Prof. Dr. Luiz Galvao avalia os 26 requisitos")
