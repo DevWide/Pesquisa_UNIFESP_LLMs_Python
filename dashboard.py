@@ -234,6 +234,131 @@ elif pagina == "Datasets":
             st.metric("Avaliador", "Prof. Dr. Luiz")
         dados = [{"No":n,"Descricao":d} for n,d in [("1","Ligar o equipamento"),("2","Desligar o equipamento"),("3","Ajustar a hora"),("4.1","Iniciar infusao basal"),("4.2","Pausar infusao basal"),("4.3","Parar infusao basal"),("5","Configurar basal temporario"),("6.1","Iniciar bolus padrao"),("6.2","Iniciar bolus estendido"),("7","Cancelar bolus em andamento"),("8","Realizar microinfusao"),("9","Mostrar insulina ativa"),("10","Configurar perfil basal"),("11","Mostrar niveis dos componentes"),("12.1","Verificar bateria"),("12.2","Verificar reservatorio"),("12.3","Verificar oclusao"),("13.1","Preparar troca bateria"),("13.2","Preparar troca reservatorio"),("14","Desativar alarme sonoro"),("15.1","Ajustar glicemia alvo"),("15.2","Ajustar fator sensibilidade"),("15.3","Ajustar razao carboidrato/insulina"),("16","Ajustar tempo atuacao insulina"),("17.1","Ajustar dose maxima basal"),("17.2","Ajustar dose maxima bolus")]]
         st.dataframe(pd.DataFrame(dados), use_container_width=True, hide_index=True)
+        st.markdown("---")
+        st.markdown("#### Classificacao Individual por Requisito")
+        st.markdown("Comparacao requisito a requisito: gabarito do Prof. Luiz vs classificacao dos modelos.")
+        st.markdown("Gabarito oficial: **todos os 26 requisitos SEM PROBLEMA** (Prof. Dr. Luiz E. G. Martins)")
+
+        GEMINI_FP = {
+            "REQ-02":("INC","Frase confirmar a intencao carece de detalhes sobre como o usuario realiza essa confirmacao."),
+            "REQ-03":("INC","Frases confirmar a intencao e entrar com o novo horario carecem de detalhes especificos."),
+            "REQ-04":("INC+AMB","Termo IUR nao definido. Centralizando no segundo 1800 e ambiguo."),
+            "REQ-05":("INC","Metodo para selecionar pausar infusao nao especificado."),
+            "REQ-06":("INC","Metodo para selecionar parar infusao nao especificado."),
+            "REQ-07":("INC","Metodo para selecionar basal temporario nao especificado. IUR nao definido."),
+            "REQ-08":("INC","Metodo para entrada de glicemia e carboidratos nao especificado. Acronimos nao definidos."),
+            "REQ-09":("INC+AMB","Metodo de entrada nao especificado. Componente de correcao do bolus estendido ambiguo."),
+            "REQ-10":("INC","Metodo para selecionar cancelar bolus nao especificado."),
+            "REQ-12":("INC","Metodo para selecionar funcao nao especificado. Parametro de tempo nao linkado."),
+            "REQ-13":("INC","Metodo para selecionar perfil e ajustar valores nao especificado."),
+            "REQ-14":("INC","Acronimos TBR e TIUR nao definidos."),
+            "REQ-15":("AMB","beep e alarme da bateria sao vagos. Natureza dos alertas nao especificada."),
+            "REQ-16":("AMB","beep e alarme do reservatorio sao vagos. Natureza dos alertas nao especificada."),
+            "REQ-17":("INC+AMB","Limiar do sensor nao especificado. alarme de oclusao vago."),
+            "REQ-18":("INC","Metodo para selecionar funcao e confirmar intencao nao especificado."),
+            "REQ-19":("INC","Metodo para selecionar funcao nao especificado. botao vagamente definido."),
+            "REQ-20":("INC+AMB","Metodo para selecionar funcao nao especificado. reativa-lo e ambiguo."),
+            "REQ-21":("INC","Metodo para entrar com valor nao especificado."),
+            "REQ-22":("INC","Metodo para entrar com valor nao especificado."),
+            "REQ-23":("INC","Metodo para entrar com valor nao especificado."),
+            "REQ-24":("INC","Metodo para selecionar valor nao especificado."),
+            "REQ-25":("INC","Metodo para selecionar dose maxima nao especificado."),
+            "REQ-26":("INC","Metodo para selecionar dose maxima bolus nao especificado."),
+        }
+        OPENAI_FP = {
+            "REQ-03":  ("INC","Nao especifica como o usuario deve entrar na funcao para confirmar e alterar horario."),
+            "REQ-04.1":("INC","Nao esta claro como o usuario deve escolher o perfil para infusao basal."),
+            "REQ-07":  ("INC","Falta informacao sobre como o usuario deve selecionar o basal temporario."),
+            "REQ-12":  ("AMB","de acordo com as infusoes bolus realizadas pode ser interpretado de diferentes maneiras."),
+            "REQ-20":  ("AMB","os icones de alarme devem permanecer ligados e vago."),
+        }
+        REQS_BOMBA = [
+            "REQ-01","REQ-02","REQ-03","REQ-04","REQ-04.1","REQ-05","REQ-06",
+            "REQ-07","REQ-08","REQ-09","REQ-10","REQ-11","REQ-12","REQ-13",
+            "REQ-14","REQ-15","REQ-16","REQ-17","REQ-18","REQ-19","REQ-20",
+            "REQ-21","REQ-22","REQ-23","REQ-24","REQ-25","REQ-26",
+        ]
+        DESCS = {
+            "REQ-01":"Ligar o equipamento","REQ-02":"Desligar o equipamento",
+            "REQ-03":"Ajustar a hora","REQ-04":"Iniciar a infusao basal",
+            "REQ-04.1":"Iniciar a infusao basal (criterio)","REQ-05":"Pausar a infusao basal",
+            "REQ-06":"Parar infusao basal","REQ-07":"Configurar e iniciar o basal temporario",
+            "REQ-08":"Iniciar infusao bolus padrao","REQ-09":"Iniciar infusao bolus estendido",
+            "REQ-10":"Cancelar a infusao bolus em andamento","REQ-11":"Realizar uma microinfusao",
+            "REQ-12":"Mostrar a insulina ativa no display","REQ-13":"Configurar o perfil basal",
+            "REQ-14":"Mostrar os niveis dos componentes","REQ-15":"Verificar bateria",
+            "REQ-16":"Verificar reservatorio","REQ-17":"Verificar oclusao",
+            "REQ-18":"Preparar para troca da bateria","REQ-19":"Preparar para troca do reservatorio",
+            "REQ-20":"Desativar o alarme sonoro","REQ-21":"Ajustar a glicemia alvo",
+            "REQ-22":"Ajustar o fator de sensibilidade","REQ-23":"Ajustar a razao carboidrato/insulina",
+            "REQ-24":"Ajustar o tempo de atuacao da insulina","REQ-25":"Ajustar a dose maxima basal",
+            "REQ-26":"Ajustar a dose maxima bolus",
+        }
+
+        # Filtros
+        col_f1, col_f2 = st.columns(2)
+        with col_f1:
+            filtro_modelo = st.selectbox("Filtrar por modelo:", ["Ambos", "Gemini 2.5 Flash", "GPT-4o-mini"])
+        with col_f2:
+            filtro_tipo = st.selectbox("Filtrar por tipo:", ["Todos", "Apenas falsos positivos", "Sem problema (correto)"])
+
+        linhas = []
+        for rid in REQS_BOMBA:
+            g = GEMINI_FP.get(rid)
+            o = OPENAI_FP.get(rid)
+            g_tipo  = g[0] if g else "—"
+            g_prob  = g[1][:70]+"..." if g and len(g[1])>70 else (g[1] if g else "Sem problema detectado")
+            o_tipo  = o[0] if o else "—"
+            o_prob  = o[1][:70]+"..." if o and len(o[1])>70 else (o[1] if o else "Sem problema detectado")
+
+            # Aplicar filtros
+            tem_fp_gemini = g is not None
+            tem_fp_openai = o is not None
+            if filtro_modelo == "Gemini 2.5 Flash":
+                if filtro_tipo == "Apenas falsos positivos" and not tem_fp_gemini: continue
+                if filtro_tipo == "Sem problema (correto)" and tem_fp_gemini: continue
+            elif filtro_modelo == "GPT-4o-mini":
+                if filtro_tipo == "Apenas falsos positivos" and not tem_fp_openai: continue
+                if filtro_tipo == "Sem problema (correto)" and tem_fp_openai: continue
+            else:
+                if filtro_tipo == "Apenas falsos positivos" and not tem_fp_gemini and not tem_fp_openai: continue
+                if filtro_tipo == "Sem problema (correto)" and (tem_fp_gemini or tem_fp_openai): continue
+
+            linhas.append({
+                "Req.": rid,
+                "Descricao": DESCS.get(rid, ""),
+                "Gabarito": "SEM PROBLEMA",
+                "Gemini — Tipo": g_tipo,
+                "Gemini — Problema": g_prob,
+                "OpenAI — Tipo": o_tipo,
+                "OpenAI — Problema": o_prob,
+                "FP Gemini": "SIM" if tem_fp_gemini else "nao",
+                "FP OpenAI": "SIM" if tem_fp_openai else "nao",
+            })
+
+        if linhas:
+            df_ind = pd.DataFrame(linhas)
+            st.dataframe(
+                df_ind,
+                use_container_width=True,
+                hide_index=True,
+                column_config={
+                    "Gabarito":    st.column_config.TextColumn(width="small"),
+                    "Gemini — Tipo": st.column_config.TextColumn(width="small"),
+                    "OpenAI — Tipo": st.column_config.TextColumn(width="small"),
+                    "FP Gemini":   st.column_config.TextColumn(width="small"),
+                    "FP OpenAI":   st.column_config.TextColumn(width="small"),
+                }
+            )
+            col_m1, col_m2, col_m3 = st.columns(3)
+            fp_g = sum(1 for l in linhas if l["FP Gemini"]=="SIM")
+            fp_o = sum(1 for l in linhas if l["FP OpenAI"]=="SIM")
+            col_m1.metric("Requisitos exibidos", len(linhas))
+            col_m2.metric("FP Gemini (exibidos)", fp_g)
+            col_m3.metric("FP OpenAI (exibidos)", fp_o)
+        else:
+            st.info("Nenhum requisito encontrado com os filtros selecionados.")
+
 
 st.markdown("---")
 st.caption("RE-LLM Framework | UNIFESP | Mestrado em Ciencia da Computacao | Rafael Barbosa | 2026")
