@@ -239,6 +239,8 @@ elif pagina == "Datasets":
         st.markdown("Comparacao requisito a requisito: gabarito do Prof. Luiz vs classificacao dos modelos.")
         st.markdown("Gabarito oficial: **todos os 26 requisitos SEM PROBLEMA** (Prof. Dr. Luiz E. G. Martins)")
 
+        GEMINI_SUGESTOES = {'REQ-02': 'Especificar mecanismo de confirmacao: ex: O usuario confirma atraves de prompt no display com opcoes Sim ou Nao.', 'REQ-03': 'Especificar interface: ex: O usuario entra com o novo horario utilizando botoes de incremento/decremento no formato HH:MM.', 'REQ-04': 'Definir IUR no glossario e esclarecer: O sistema distribui as microinfusoes uniformemente com ponto medio no segundo 1800.', 'REQ-05': 'Especificar: O usuario seleciona Pausar Infusao Basal atraves de botao dedicado no display ou menu de funcoes.', 'REQ-06': 'Especificar: O usuario seleciona Parar Infusao Basal atraves de menu de funcoes e confirma a intencao.', 'REQ-07': 'Especificar interface de entrada para fator de multiplicacao e tempo de duracao. Referenciar definicao de IUR.', 'REQ-08': 'Especificar: O usuario entra com glicemia e carboidratos atraves de campos numericos no display. Definir acronimos.', 'REQ-09': 'Esclarecer: A dose BDF e dividida em doses de 0.3UI distribuidas no tempo. A dose BDC e infundida imediatamente.', 'REQ-10': 'Especificar: O usuario seleciona Cancelar Bolus atraves de botao dedicado e confirma a intencao.', 'REQ-12': 'Especificar: O usuario seleciona Insulina Ativa no menu principal. Referenciar tempo configurado em REQ-24.', 'REQ-13': 'Especificar interface: O usuario ajusta IUR entre 0.0 e 10.0 UI/h para cada slot usando botoes de incremento.', 'REQ-14': 'Definir TBR e TIUR no glossario. Especificar: O usuario seleciona Niveis de Componentes no menu principal.', 'REQ-15': 'Definir caracteristicas do alerta: acionar alerta sonoro padrao uma vez. Alarme: beep a cada 7s com icone no display.', 'REQ-16': 'Definir caracteristicas do alerta: acionar alerta sonoro padrao uma vez. Alarme: beep a cada 7s com icone no display.', 'REQ-17': 'Especificar limiar do sensor. Definir alarme: emitir beep a cada 3s com icone de oclusao e mensagem de erro no display.', 'REQ-18': 'Especificar: O usuario seleciona Trocar Bateria no menu e confirma atraves de prompt com opcoes Sim ou Nao.', 'REQ-19': 'Especificar: O usuario seleciona Trocar Reservatorio no menu e confirma. Para retomar pressionar botao OK no display.', 'REQ-20': 'Esclarecer: Enquanto alarme desativado e possivel selecionar mesma funcao para estender silencio por mais 40 segundos.', 'REQ-21': 'Especificar: O usuario entra com valor entre 80 e 180 mg/dl usando botoes de incremento e confirma com botao OK.', 'REQ-22': 'Especificar: O usuario entra com valor entre 10 e 400 mg/dl/UI usando botoes de incremento e confirma com botao OK.', 'REQ-23': 'Especificar: O usuario entra com valor entre 1 e 200 g/UI usando botoes de incremento e confirma com botao OK.', 'REQ-24': 'Especificar: O usuario seleciona tempo de duracao (2h, 2.5h, 3h, 3.5h, 4h) atraves de lista de opcoes.', 'REQ-25': 'Especificar: O usuario seleciona dose maxima basal entre 2 e 18 UI utilizando botoes de incremento/decremento.', 'REQ-26': 'Especificar: O usuario seleciona dose maxima bolus entre 10 e 90 UI utilizando botoes de incremento/decremento.'}
+        OPENAI_SUGESTOES = {'REQ-03': 'Especificar claramente os passos que o usuario deve seguir para acessar a funcao de ajuste de hora.', 'REQ-04.1': 'Incluir detalhes sobre como o usuario seleciona o perfil para a infusao basal.', 'REQ-07': 'Adicionar detalhes sobre o processo de selecao do basal temporario pelo usuario.', 'REQ-12': 'Definir claramente como a quantidade de insulina ativa e calculada e apresentada no display.', 'REQ-20': 'Especificar o que significa permanecer ligados e como isso deve ser visualizado pelo usuario.'}
         GEMINI_FP = {
             "REQ-02":("INC","Frase confirmar a intencao carece de detalhes sobre como o usuario realiza essa confirmacao."),
             "REQ-03":("INC","Frases confirmar a intencao e entrar com o novo horario carecem de detalhes especificos."),
@@ -324,14 +326,18 @@ elif pagina == "Datasets":
                 if filtro_tipo == "Apenas falsos positivos" and not tem_fp_gemini and not tem_fp_openai: continue
                 if filtro_tipo == "Sem problema (correto)" and (tem_fp_gemini or tem_fp_openai): continue
 
+            g_sug = GEMINI_SUGESTOES.get(rid, "—")
+            o_sug = OPENAI_SUGESTOES.get(rid, "—")
             linhas.append({
                 "Req.": rid,
                 "Descricao": DESCS.get(rid, ""),
                 "Gabarito": "SEM PROBLEMA",
                 "Gemini — Tipo": g_tipo,
                 "Gemini — Problema": g_prob,
+                "Gemini — Sugestao": g_sug if tem_fp_gemini else "—",
                 "OpenAI — Tipo": o_tipo,
                 "OpenAI — Problema": o_prob,
+                "OpenAI — Sugestao": o_sug if tem_fp_openai else "—",
                 "FP Gemini": "SIM" if tem_fp_gemini else "nao",
                 "FP OpenAI": "SIM" if tem_fp_openai else "nao",
             })
