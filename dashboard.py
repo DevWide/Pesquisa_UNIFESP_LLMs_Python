@@ -178,8 +178,8 @@ if pagina == "📊 Dashboard Principal":
         fig.update_layout(barmode="group", yaxis_range=[0,110],
             height=320, margin=dict(t=20,b=20),
             legend=dict(orientation="h", y=-0.2),
-            plot_bgcolor="white", paper_bgcolor="white")
-        fig.update_yaxes(gridcolor="#EEEEEE")
+            plot_bgcolor="#1E1E2E", paper_bgcolor="#1E1E2E")
+        fig.update_yaxes(gridcolor="#333355", color="#CCCCDD", zerolinecolor="#333355")
         st.plotly_chart(fig, use_container_width=True)
 
     with col2:
@@ -195,8 +195,8 @@ if pagina == "📊 Dashboard Principal":
             annotation_text="Gabarito: 0 problemas", annotation_position="top right")
         fig2.update_layout(yaxis_range=[0,32], height=320,
             margin=dict(t=20,b=20), showlegend=False,
-            plot_bgcolor="white", paper_bgcolor="white")
-        fig2.update_yaxes(gridcolor="#EEEEEE")
+            plot_bgcolor="#1E1E2E", paper_bgcolor="#1E1E2E")
+        fig2.update_yaxes(gridcolor="#333355")
         st.plotly_chart(fig2, use_container_width=True)
 
     # Radar
@@ -212,10 +212,10 @@ if pagina == "📊 Dashboard Principal":
         r=[83.3, 17.2, 28.6, 100.0, 81.5], theta=cats, fill="toself",
         name="GPT-4o-mini", line_color="#888780",
         fillcolor="rgba(136,135,128,0.15)"))
-    fig3.update_layout(polar=dict(radialaxis=dict(range=[0,100])),
+    fig3.update_layout(polar=dict(bgcolor="#1E1E2E", radialaxis=dict(range=[0,100], gridcolor="#333355", color="#CCCCDD"), angularaxis=dict(gridcolor="#333355", color="#CCCCDD")),
         height=380, margin=dict(t=20,b=20),
         legend=dict(orientation="h", y=-0.1),
-        paper_bgcolor="white")
+        paper_bgcolor="#1E1E2E")
     st.plotly_chart(fig3, use_container_width=True)
 
     # Achados principais
@@ -267,7 +267,7 @@ elif pagina == "🔬 Experimentos Detalhados":
             marker_line=dict(color=["#BA7517","#185FA5","#C0392B"], width=2)
         ))
         fig_pie.update_layout(height=280, margin=dict(t=20,b=20),
-            paper_bgcolor="white")
+            paper_bgcolor="#1E1E2E")
         st.plotly_chart(fig_pie, use_container_width=True)
     else:
         st.markdown("**Dataset de controle** — gabarito: 0 problemas (requisitos bem escritos)")
@@ -364,7 +364,7 @@ elif pagina == "📁 Datasets":
             values=[5, 7, 5, 3, 10],
             color_discrete_sequence=["#534AB7","#457B9D","#1D9E75","#BA7517","#888780"]
         )
-        fig.update_layout(height=300, margin=dict(t=10,b=10), paper_bgcolor="white")
+        fig.update_layout(height=300, margin=dict(t=10,b=10), paper_bgcolor="#1E1E2E")
         st.plotly_chart(fig, use_container_width=True)
 
     with tab2:
